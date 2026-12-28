@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Budokai 3 gallery</title>
+<link rel="icon" href="data:,">
+<style>
+:root { --ink:#101d3a; --sky:#9fd6f5; --haze:#dff2fb; --blue:#2b4a9e; --gi:#f27a1a; --paper:#fff;
+  --head:"Avenir Next Condensed","Roboto Condensed","Arial Narrow",sans-serif; }
+* { box-sizing:border-box; margin:0 }
+[hidden] { display:none !important }
+body { font:16px/1.45 "Avenir Next","Segoe UI",system-ui,sans-serif; color:var(--ink); background:var(--haze); height:100dvh; display:grid; grid-template:auto minmax(0,1fr) auto / minmax(0,1fr) }
+button,select,input { font:inherit; color:inherit }
+button { cursor:pointer }
+:focus-visible { outline:3px solid var(--gi); outline-offset:2px }
+header { background:var(--blue); color:#fff; display:flex; flex-wrap:wrap; align-items:end; gap:0 32px; padding:12px 24px 0; border-bottom:4px solid var(--ink) }
+h1 { font:italic 800 30px/1 var(--head); padding-bottom:12px }
+nav { display:flex; overflow-x:auto; gap:4px; padding:4px 4px 0 }
+nav button { font:italic 700 20px/1 var(--head); color:#fff; background:none; border:0; padding:10px 14px 12px; white-space:nowrap }
+nav button[aria-selected=true] { background:var(--gi); color:var(--ink) }
+main { min-height:0; display:grid; grid-template:minmax(0,1fr) / minmax(0,1fr) }
+main.split { grid-template-columns:minmax(300px,38%) 1fr }
+#side { overflow-y:auto; padding:16px 20px 32px; min-width:0 }
+#tools { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px; align-items:center }
+#tools input,select { background:var(--paper); border:2px solid var(--ink); padding:7px 10px; border-radius:0; min-width:0; max-width:100% }
+#tools input { flex:1 1 180px }
+#count { font-size:14px }
+.grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(104px,1fr)); gap:8px }
+.tile { background:var(--sky); border:2px solid var(--ink); padding:0; display:flex; flex-direction:column; text-align:left; min-width:0 }
+.tile img { width:100%; aspect-ratio:1; object-fit:contain; display:block }
+.tile span { background:var(--paper); border-top:2px solid var(--ink); font:700 15px/1.1 var(--head); padding:6px 7px; flex:1; overflow-wrap:anywhere }
+.tile[aria-pressed=true] { background:var(--gi) }
+.tile[aria-pressed=true] span { background:var(--ink); color:#fff }
+.pics { grid-template-columns:repeat(auto-fill,minmax(150px,1fr)) }
+.pics .tile { background:#7d8fa8 }
+.pics .tile img { padding:6px }
+.list { list-style:none; padding:0; columns:260px; column-gap:20px }
+.list button { width:100%; display:flex; justify-content:space-between; gap:12px; background:none; border:0; border-bottom:1px solid #101d3a40; padding:8px 6px; text-align:left; break-inside:avoid }
+.list li { break-inside:avoid }
+.list button[aria-pressed=true] { background:var(--gi); font-weight:700 }
+.list time { font-variant-numeric:tabular-nums }
+#stage { position:relative; min-width:0; min-height:0; border-left:4px solid var(--ink); background:linear-gradient(var(--sky) 62%,var(--haze) 62%); overflow:hidden }
+#stage canvas { position:absolute; inset:0; width:100%; height:100%; touch-action:none }
+#stage video { position:absolute; inset:0; width:100%; height:100%; background:#000 }
+#title { position:absolute; left:20px; top:14px; right:20px; font:italic 800 clamp(30px,4.6vw,64px)/.95 var(--head); pointer-events:none; text-wrap:balance; -webkit-text-stroke:6px #fff; paint-order:stroke fill }
+#title small { display:block; font:500 15px/1.4 "Avenir Next",system-ui,sans-serif; margin-top:6px; -webkit-text-stroke-width:4px }
+#dock { position:absolute; left:16px; right:16px; bottom:16px; display:flex; flex-direction:column; gap:8px }
+#models { display:flex; gap:6px; overflow-x:auto; padding:3px }
+#models button { flex:0 0 58px; height:58px; border:2px solid var(--ink); background:#ffffffb0; padding:0 }
+#models button[aria-pressed=true] { background:var(--gi) }
+#models img { width:100%; height:100%; object-fit:contain; display:block }
+#bar { display:flex; flex-wrap:wrap; gap:8px }
+#bar > * { background:var(--paper); border:2px solid var(--ink); padding:7px 12px; color:var(--ink); text-decoration:none; font-weight:600 }
+#bar select { flex:0 1 240px }
+#note { position:absolute; inset:45% 20px auto; text-align:center; font-weight:600; pointer-events:none }
+footer { background:var(--ink); color:#fff; display:flex; gap:16px; align-items:center; padding:8px 24px }
+footer b { flex:0 0 130px }
+footer audio { flex:1; min-width:0; height:36px }
+dialog { margin:auto; border:4px solid var(--ink); padding:0; background:#7d8fa8; max-width:94vw }
+dialog img { display:block; image-rendering:pixelated; min-width:min(60vw,512px); max-width:90vw; max-height:78vh; object-fit:contain }
+dialog form { display:flex; gap:12px; justify-content:space-between; align-items:center; background:var(--paper); padding:10px 14px }
+dialog form button { background:var(--paper); border:2px solid var(--ink); padding:5px 12px }
+@media (max-width:800px) {
+  main.split { grid-template:55% minmax(0,1fr) / minmax(0,1fr) }
+  #models button { flex-basis:42px; height:42px } #bar > * { padding:5px 8px }
+  #stage { order:-1; border:0; border-bottom:4px solid var(--ink) }
+  header { padding:10px 12px 0 } footer { padding:8px 12px }
+}
+</style>
+<header><h1>Budokai 3 gallery</h1><nav role="tablist" id="tabs"></nav></header>
+<main id="main" role="tabpanel">
+  <section id="side"><div id="tools"></div><div id="items"></div></section>
+  <section id="stage" hidden aria-label="Viewer">
+    <canvas id="canvas" aria-label="3D view. Drag to rotate, scroll to zoom, right-drag to move."></canvas>
+    <video id="video" controls hidden></video>
+    <h2 id="title"></h2><p id="note" role="status"></p>
+    <div id="dock"><div id="models"></div><div id="bar">
+      <select id="clip" aria-label="Animation"></select>
+      <button id="play">Pause</button><button id="next">Next animation</button><button id="reset">Reset view</button><a id="save" download>Download GLB</a>
+    </div></div>
+  </section>
+</main>
+<footer hidden id="player"><b id="song"></b><audio id="audio" controls></audio></footer>
+<dialog id="zoom"><img id="big" alt=""><form method="dialog"><span id="info"></span><button>Close</button></form></dialog>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from './vendor/loaders/GLTFLoader.js';
+import { OrbitControls } from './vendor/controls/OrbitControls.js';
+
+const $ = id => document.getElementById(id);
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+const press = (box, on) => box.querySelectorAll('[aria-pressed]').forEach(b => b.setAttribute('aria-pressed', b === on));
+const clock = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+const TABS = { fighters: 'Fighters', arenas: 'Arenas', props: 'Effects and props', ost: 'Soundtrack', voices: 'Voices', video: 'Video', images: 'Images' };
+const data = {};
+const load = async tab => data[tab] ??= await fetch(`data/${tab}.json`).then(r => {
+  if (!r.ok) throw Error(`This tab has not been exported. Run the converter without a "models", "audio", "video" or "images" option to add it.`);
+  return r.json();
+});
+
+// ---- 3D ----
+const renderer = new THREE.WebGLRenderer({ canvas: $('canvas'), antialias: true, alpha: true });
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(45, 1, 1, 100000);
+const orbit = new OrbitControls(camera, $('canvas'));
+const sun = new THREE.DirectionalLight(0xffffff, 2.2);
+scene.add(new THREE.AmbientLight(0xffffff, 1.5), sun);
+// three flat tones, like the game's own shading ramps
+const tones = new THREE.DataTexture(new Uint8Array([120, 190, 255]), 3, 1, THREE.RedFormat);
+tones.needsUpdate = true;
+const timer = new THREE.Timer();
+let model, mixer, clips = [], home, ticket = 0, waist;
+const was = new THREE.Vector3(), now = new THREE.Vector3();
+
+function drop() {
+  if (!model) return;
+  scene.remove(model);
+  mixer?.stopAllAction();
+  model.traverse(o => {
+    if (!o.isMesh) return;
+    o.geometry.dispose();
+    o.skeleton?.dispose();
+    o.material.map?.dispose();
+    o.material.dispose();
+  });
+  model = mixer = null;
+}
+async function show(item, tab) {
+  const mine = ++ticket;
+  $('note').textContent = 'Loading…';
+  let gltf;
+  try { gltf = await new GLTFLoader().loadAsync(item.file); }
+  catch (e) { if (mine === ticket) $('note').textContent = `Could not open ${item.file}. Convert the models again.`; console.error(e); return; }
+  if (mine !== ticket) return; // another model was picked meanwhile
+  drop();
+  $('note').textContent = '';
+  model = gltf.scene;
+  waist = null;
+  if (tab === 'fighters') model.traverse(o => { if (!waist && /WAIST/.test(o.name)) waist = o; });
+  model.traverse(o => {
+    if (!o.isMesh) return;
+    o.frustumCulled = false; // bounds are for the rest pose, animations leave them
+    const m = o.material;
+    if (m.isMeshStandardMaterial) {
+      o.material = new THREE.MeshToonMaterial({ map: m.map, color: m.color, gradientMap: tones, side: m.side, transparent: m.transparent, alphaTest: m.alphaTest, depthWrite: m.depthWrite, opacity: m.opacity });
+      m.dispose();
+    }
+    if (m.userData.additive) Object.assign(o.material, { blending: THREE.AdditiveBlending, depthWrite: false });
+  });
+  scene.add(model);
+  clips = gltf.animations;
+  mixer = new THREE.AnimationMixer(model);
+  const all = tab === 'arenas'; // a stage's parts move together
+  $('clip').replaceChildren(...(all ? [] : clips.map((c, i) => new Option(`${c.name} (${c.duration.toFixed(1)} s)`, i))));
+  $('clip').hidden = $('next').hidden = all || !clips.length;
+  $('play').hidden = !clips.length;
+  $('play').textContent = 'Pause';
+  if (all) clips.forEach(c => mixer.clipAction(c).play()); else if (clips.length) clip(0);
+  mixer.update(0);
+  model.updateMatrixWorld(true); // skinned bounds need the bones in place
+  const box = new THREE.Box3().setFromObject(model), size = box.getSize(new THREE.Vector3()).length() || 1, mid = box.getCenter(new THREE.Vector3());
+  if (item.inside) home = [new THREE.Vector3(0, 40, 0), new THREE.Vector3(-0.55, 40, -0.83)];
+  else home = [mid.clone().add(new THREE.Vector3(0.4, 0.15, 0.9).normalize().multiplyScalar(size * (tab === 'fighters' ? 1.55 : 1.25))), mid];
+  if (waist) home[2] = waist.getWorldPosition(new THREE.Vector3());
+  camera.near = item.inside ? 2 : size / 500;
+  camera.far = item.inside ? 100000 : size * 20;
+  camera.updateProjectionMatrix();
+  reset();
+}
+function reset() {
+  if (!home) return;
+  camera.position.copy(home[0]);
+  orbit.target.copy(home[1]);
+  if (waist) { waist.getWorldPosition(was); const d = was.clone().sub(home[2]); camera.position.add(d); orbit.target.add(d); }
+  orbit.update();
+}
+function clip(i) {
+  $('clip').value = i;
+  mixer.stopAllAction();
+  mixer.timeScale = 1;
+  $('play').textContent = 'Pause';
+  mixer.clipAction(clips[i]).play();
+}
+$('clip').onchange = e => clip(+e.target.value);
+$('next').onclick = () => clip((+$('clip').value + 1) % clips.length);
+$('reset').onclick = reset;
+$('play').onclick = () => { mixer.timeScale = mixer.timeScale ? 0 : 1; $('play').textContent = mixer.timeScale ? 'Pause' : 'Play'; };
+renderer.setAnimationLoop(t => {
+  timer.update(t);
+  if ($('stage').hidden || !model) return;
+  const { clientWidth: w, clientHeight: h } = $('canvas'), r = Math.min(devicePixelRatio, 2);
+  if ($('canvas').width !== Math.floor(w * r) || $('canvas').height !== Math.floor(h * r)) {
+    renderer.setPixelRatio(r);
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.setViewOffset(w, h, 0, h * 0.09, w, h); // keeps feet clear of the buttons
+  }
+  mixer.update(timer.getDelta());
+  if (waist) { // attacks fly across the arena, so the camera goes along
+    model.updateMatrixWorld(true);
+    waist.getWorldPosition(now);
+    camera.position.add(now).sub(was);
+    orbit.target.add(now).sub(was);
+    was.copy(now);
+  }
+  orbit.update();
+  sun.position.copy(camera.position).sub(orbit.target).add(new THREE.Vector3(0, camera.position.distanceTo(orbit.target) * 0.6, 0));
+  renderer.render(scene, camera);
+});
+
+// ---- tabs ----
+let tab;
+const search = (label, run) => { const i = el('input', { type: 'search', placeholder: label, ariaLabel: label }); i.oninput = () => run(i.value.trim().toLowerCase()); return i; };
+const tile = (src, name, click) => { const b = el('button', { className: 'tile', onclick: () => click(b) }, el('img', { src, alt: '', loading: 'lazy' }), el('span', { textContent: name })); b.setAttribute('aria-pressed', false); return b; };
+
+function models(items) {
+  const groups = Map.groupBy(items, i => i.group ?? i.file);
+  const grid = el('div', { className: 'grid' });
+  const pick = (item, set, button) => {
+    press(grid, button);
+    history.replaceState(null, '', `#${tab}/${item.file.split('/').pop().slice(0, -4)}`);
+    const count = item.clips && tab !== 'arenas' ? `, ${item.clips} animations` : '';
+    $('title').replaceChildren(item.group ?? item.name, el('small', { textContent: `${item.triangles.toLocaleString('en')} triangles${count}, ${item.bytes < 1e5 ? `${Math.ceil(item.bytes / 1e3)} KB` : `${(item.bytes / 1e6).toFixed(1)} MB`}` }));
+    $('save').href = item.file;
+    $('models').replaceChildren(...(set.length < 2 ? [] : set.map((m, i) => {
+      const b = el('button', { title: m.name, ariaLabel: m.name, onclick: () => pick(m, set, button) }, el('img', { src: m.thumb, alt: '' }));
+      b.setAttribute('aria-pressed', m === item);
+      return b;
+    })));
+    show(item, tab);
+  };
+  const wanted = location.hash.split('/')[1];
+  let first;
+  for (const set of groups.values()) {
+    const b = tile(set[0].thumb, set[0].group ?? set[0].name, () => pick(set[0], set, b));
+    grid.append(b);
+    const hit = set.find(m => m.file.endsWith(`/${wanted}.glb`));
+    if (hit || !first) first = [hit ?? set[0], set, b];
+  }
+  $('tools').replaceChildren(search('Find by name', q => [...grid.children].forEach(b => b.hidden = !b.textContent.toLowerCase().includes(q))));
+  $('items').replaceChildren(grid);
+  if (first) { pick(...first); first[2].scrollIntoView({ block: 'nearest' }); }
+}
+function sounds(items) {
+  const list = el('ul', { className: 'list' });
+  const play = b => {
+    const s = items[b.dataset.i];
+    press(document.body, b);
+    $('player').hidden = false;
+    $('song').textContent = s.name;
+    $('audio').src = s.file;
+    $('audio').play().catch(() => {}); // the browser may want a click first; the controls stay usable
+    $('audio').onended = () => { const n = b.parentNode.nextElementSibling?.firstChild; if (n?.isConnected && tab === 'ost') play(n); };
+  };
+  list.append(...items.map((s, i) => {
+    const b = el('button', { onclick: () => play(b) }, s.name, el('time', { textContent: clock(s.seconds) }));
+    b.dataset.i = i;
+    b.setAttribute('aria-pressed', false);
+    return el('li', {}, b);
+  }));
+  const count = el('span', { id: 'count' });
+  const filter = q => {
+    let n = 0;
+    for (const li of list.children) if (!(li.hidden = !li.textContent.toLowerCase().includes(q))) n++;
+    count.textContent = `${n.toLocaleString('en')} clips`;
+  };
+  filter('');
+  $('tools').replaceChildren(search('Find by number', filter), count);
+  $('items').replaceChildren(list);
+}
+function videos(items) {
+  const list = el('ul', { className: 'list' });
+  const open = (v, b) => { press(list, b); $('title').textContent = ''; $('video').src = v.file; };
+  list.append(...items.map(v => { const b = el('button', { onclick: () => { open(v, b); $('video').play().catch(() => {}); } }, v.name); b.setAttribute('aria-pressed', false); return el('li', {}, b); }));
+  $('tools').replaceChildren();
+  $('items').replaceChildren(list);
+  if (items.length) open(items[0], list.querySelector('button'));
+}
+let more;
+function images(items) {
+  const choose = (key, label) => el('select', { ariaLabel: label }, ...[...new Set(items.map(i => i[key]))].map(v => new Option(v)));
+  const group = choose('group', 'Language'), kind = choose('kind', 'Type'), count = el('span', { id: 'count' });
+  const size = el('select', { ariaLabel: 'Smallest size' }, ...[[0, 'Any size'], [128, '128 px and up'], [256, '256 px and up']].map(([v, t]) => new Option(t, v)));
+  const draw = () => {
+    more?.disconnect();
+    const list = items.filter(i => i.group === group.value && (group.value !== 'Common' || i.kind === kind.value) && Math.max(i.w, i.h) >= +size.value);
+    kind.hidden = group.value !== 'Common';
+    count.textContent = `${list.length.toLocaleString('en')} images`;
+    const grid = el('div', { className: 'grid pics' }), end = el('div', { style: 'height:1px' });
+    let n = 0;
+    const page = () => {
+      grid.append(...list.slice(n, n += 120).map(i => tile(i.file, `${i.w} × ${i.h}`, () => { $('big').src = i.file; $('info').textContent = i.file; $('zoom').showModal(); })));
+      if (n < list.length) { more.unobserve(end); more.observe(end); } else more.disconnect(); // observing again re-fires while the end is still visible
+    };
+    more = new IntersectionObserver(e => e[0].isIntersecting && page(), { root: $('side'), rootMargin: '600px' });
+    $('items').replaceChildren(grid, end);
+    $('side').scrollTop = 0;
+    page();
+  };
+  group.onchange = kind.onchange = size.onchange = draw;
+  $('tools').replaceChildren(group, kind, size, count);
+  draw();
+}
+async function open(name) {
+  tab = name;
+  ticket++;
+  more?.disconnect();
+  drop();
+  for (const b of $('tabs').children) b.setAttribute('aria-selected', b.dataset.tab === name);
+  const is3d = ['fighters', 'arenas', 'props'].includes(name), split = is3d || name === 'video';
+  $('main').className = split ? 'split' : '';
+  $('stage').hidden = !split;
+  $('video').hidden = is3d;
+  $('canvas').hidden = $('dock').hidden = !is3d;
+  $('video').pause();
+  $('title').textContent = $('note').textContent = '';
+  $('tools').replaceChildren();
+  $('items').textContent = 'Loading…';
+  if (location.hash.slice(1).split('/')[0] !== name) history.replaceState(null, '', `#${name}`);
+  try {
+    const items = await load(name);
+    if (tab === name) ({ ost: sounds, voices: sounds, video: videos, images }[name] ?? models)(items);
+  } catch (e) { if (tab === name) $('items').textContent = e.message; }
+}
+$('tabs').append(...Object.entries(TABS).map(([k, v]) => { const b = el('button', { textContent: v, role: 'tab', onclick: () => open(k) }); b.dataset.tab = k; return b; }));
+const start = () => open(TABS[location.hash.slice(1).split('/')[0]] ? location.hash.slice(1).split('/')[0] : 'fighters');
+addEventListener('hashchange', start);
+start();
+</script>
+</html>
