@@ -10,8 +10,8 @@ reads discs through [ok_converter_common](https://github.com/openkumite/ok_conve
 > own legally obtained disc, which the converter reads on your computer. Do not ask for, or share, disc images or
 > converted files.
 
-OpenKumite cannot play the result yet: it has no pack or pak builder, and the game's move lists and hit data are not
-decoded.
+To play the game in OpenKumite, use the [pak builder](https://github.com/openkumite/ok_budokai3_pak_builder), which is
+made on this converter.
 
 ## Usage
 
@@ -48,8 +48,8 @@ every fighter shares are in Goku's files only (`Common ...`).
 
 ## Development
 
-`sh check.sh` runs formatting, clippy, the tests and cargo deny. The formats are described in `src/formats.rs` and
-`src/disc.rs`.
+`sh check.sh` runs formatting, clippy, the tests and cargo deny. The formats are described in `src/formats.rs`,
+`src/disc.rs` and `src/sound.rs`.
 
 ## License
 
