@@ -108,6 +108,24 @@ fn pack(cmn: &Afs, i: usize) -> Result<Vec<(String, Vec<Motion>)>> {
         .collect())
 }
 
+/// Who has a part of the head in the entry before their first: Hercule's hair, the glass of the others' scouters.
+/// (Goku's and Vegeta's scouters are there too, but are things to equip.)
+const WORN: [&str; 6] = ["Bardock", "Captain Ginyu", "Nappa", "Raditz", "Recoome", "Hercule"];
+
+/// Puts the piece in `d` on the model's head.
+fn wear(model: &mut Model, tex: &mut Vec<Option<Image>>, d: &[u8]) -> Result<()> {
+    let [m, t] = amb(d)[..] else { bail!("not a model with its textures") };
+    let [mut piece] = <[_; 1]>::try_from(amo(m).context("no model")?).ok().context("more than one bone")?;
+    piece.parent = Some(model.iter().position(|n| n.name.ends_with("_HEAD")).context("no head")?);
+    for p in &mut piece.parts {
+        p.material.texture = p.material.texture.map(|t| t + tex.len() as u32);
+        p.material.ramp = p.material.ramp.map(|t| t + tex.len() as u32);
+    }
+    tex.extend(amt(t));
+    model.push(piece);
+    Ok(())
+}
+
 pub fn fighters(cmn: &Afs, out: &dyn Vfs) -> Result<Vec<Value>> {
     let per: Vec<Vec<Value>> = FIGHTERS
         .par_iter()
@@ -127,6 +145,14 @@ pub fn fighters(cmn: &Afs, out: &dyn Vfs) -> Result<Vec<Value>> {
                 let d = cmn.get(i)?;
                 let [m, t] = amb(&d)[..] else { bail!("entry {i} is not a fighter") };
                 let (mut model, mut tex) = (amo(m).with_context(|| format!("fighter model {i}"))?, amt(t));
+                if WORN.contains(&name) {
+                    wear(&mut model, &mut tex, &cmn.get(from - 1)?)
+                        .with_context(|| format!("head piece {}", from - 1))?;
+                }
+                // a camera on its stand and a handheld game, for his scenes alone
+                for n in model.iter_mut().filter(|n| ["STN_CAMERA", "XSTN_GAME"].contains(&&*n.name)) {
+                    n.parts.clear();
+                }
                 formats::bake_ramps(&mut model, &mut tex);
                 let motions = sets.iter().map(|(l, m)| (l.clone(), &m[..])).collect();
                 let label = if from == to { name.to_string() } else { format!("{name}, model {}", i - from + 1) };
